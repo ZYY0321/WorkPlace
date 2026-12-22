@@ -23,3 +23,21 @@
 1. **完整源码与运行说明**：拉取仓库后，按说明即可完成依赖安装、构建并在本地浏览器打开预览。
 2. **浏览器自动化验收脚本**：在仓库中附带你自己编写的浏览器端到端验收脚本（如 Playwright / Puppeteer）及运行命令，在干净的浏览器上下文里以真实用户操作的方式验证核心交互与数据联动，并在交付前实际运行通过。
 3. **交接文档（`HANDOFF.md`）**：简要记录启动命令、验收脚本的执行方式与实测结果、开发验证中遇到并修复的关键问题，以及当前尚未覆盖或建议人工重点确认的细节。
+
+---
+
+## 运行说明
+
+需要 Node.js 20.19+（实测 24.24.0）。
+
+```bash
+npm ci              # 安装依赖
+npm run dev         # 开发模式，按终端提示的地址打开
+npm run build       # 类型检查 + 构建到 dist/
+npm run preview     # 预览构建产物：http://localhost:4173
+npm run test:e2e    # 端到端验收（自动构建并启动预览）
+```
+
+验收脚本默认使用 Playwright 自带的 Chromium（`npx playwright install chromium`）；未安装时自动使用本机 Chrome，也可设置 `PW_CHANNEL=msedge`。
+
+目录：`src/lib` 数据与业务口径，`src/components` 通用组件与弹层，`src/pages` 页面，`e2e` 验收脚本。详情见 [HANDOFF.md](./HANDOFF.md)。
