@@ -12,6 +12,6 @@ export default defineConfig({
   expect: { timeout: 5_000 },
   forbidOnly: !!process.env.CI,
   reporter: [['list']],
-  use: { actionTimeout: 5_000, baseURL: 'http://127.0.0.1:4173', channel, viewport: { width: 360, height: 800 }, locale: 'zh-CN', timezoneId: 'Asia/Shanghai', trace: 'retain-on-failure' },
+  use: { actionTimeout: 5_000, baseURL: 'http://127.0.0.1:4173', channel, viewport: { width: 360, height: 800 }, contextOptions: { reducedMotion: 'reduce' }, locale: 'zh-CN', timezoneId: 'Asia/Shanghai', trace: 'retain-on-failure' },
   webServer: { command: 'npm run build && npm run preview -- --host 127.0.0.1 --strictPort', url: 'http://127.0.0.1:4173', reuseExistingServer: false, timeout: 60_000 },
 });

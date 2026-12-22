@@ -3,6 +3,7 @@ import { back } from '../lib/router';
 import { onStoreError, useStore } from '../lib/store';
 import { ledgerOf } from '../lib/selectors';
 import { pickLedgerMenu } from './pickers';
+import { ErrorBoundary } from './ErrorBoundary';
 
 /* ---------- 图标 ---------- */
 const files = import.meta.glob<string>('../assets/img/*.png', { eager: true, query: '?url', import: 'default' });
@@ -71,7 +72,7 @@ export const Overlays = () => {
   }, []);
   return (
     <>
-      {layers.map((l) => <div className="layer" key={l.id}>{l.el}</div>)}
+      {layers.map((l) => <div className="layer" key={l.id}><ErrorBoundary fallback={() => <div className="dialog" role="alertdialog" aria-label="窗口出错"><h3>这个窗口出错了</h3><p>已保存的数据不受影响。</p><button className="btn" onClick={l.close}>关闭</button></div>}>{l.el}</ErrorBoundary></div>)}
       {toastMsg && <div className="toast" role="status"><I n="check" size={15} />{toastMsg}</div>}
     </>
   );
@@ -86,9 +87,10 @@ export const Sheet = ({ title, close, children, full, gray, right, footer, blue 
   }, []);
   return (
     <>
-      <div className="mask" onClick={close} data-testid="mask" />
+      {/* 必须包一层：直接传 close 会把点击事件当成弹层的返回值 */}
+      <div className="mask" onClick={() => close()} data-testid="mask" />
       <div ref={ref} tabIndex={-1} className={`sheet${full ? ' full' : ''}${gray ? ' gray' : ''}${blue ? ' blue' : ''}`} role="dialog" aria-modal="true" aria-label={typeof title === 'string' ? title : undefined}>
-        {title && <header className="sheet-h"><button className="ib" aria-label="关闭弹层" onClick={close}><I n="close" size={16} /></button><h2>{title}</h2><span className="sheet-r">{right}</span></header>}
+        {title && <header className="sheet-h"><button className="ib" aria-label="关闭弹层" onClick={() => close()}><I n="close" size={16} /></button><h2>{title}</h2><span className="sheet-r">{right}</span></header>}
         <div className="sheet-b">{children}</div>
         {footer && <footer className="sheet-f">{footer}</footer>}
       </div>
@@ -105,6 +107,13 @@ export const confirm = (title: string, text = '', ok = '确认', danger = false)
     </div>
   </>
 )).then(Boolean);
+
+export const notice = (title: string, text: string) => open<void>((close) => (
+  <>
+    <div className="mask" />
+    <div className="dialog" role="alertdialog" aria-modal="true" aria-label={title}><h3>{title}</h3><p className="pre">{text}</p><button autoFocus className="btn" onClick={() => close()}>知道了</button></div>
+  </>
+));
 
 export const choose = (title: string, options: { value: string; label: string; icon?: string }[], value?: string) => open<string>((close) => (
   <Sheet title={title} close={close}>

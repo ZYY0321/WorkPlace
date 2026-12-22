@@ -10,7 +10,7 @@ const askNew = async (title: string, taken: string[], init?: { name: string; ico
   const name = await prompt(title, { value: init?.name, placeholder: '请输入分类名称', max: 6, check: (v) => (!v ? '名称不能为空' : v !== init?.name && taken.includes(v) ? '已有同名分类' : undefined) });
   if (!name) return;
   const icon = await choose('选择图标', [...(init ? [{ value: init.icon, label: '保持当前图标', icon: init.icon }] : []), ...EMOJI.map((x) => ({ value: x, label: `图标 ${x}`, icon: x }))], init?.icon);
-  return { name, icon: icon ?? init?.icon ?? '🏷️' };
+  return icon ? { name, icon } : undefined; // 任一步取消都不保存
 };
 
 const EditCat = ({ id, close }: { id: string; close: () => void }) => {
